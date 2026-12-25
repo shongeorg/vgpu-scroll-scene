@@ -2,6 +2,7 @@ import { defineConfig } from "vite";
 import { wgslVitePlugin } from "@vgpu/wgsl/loader-vite";
 
 export default defineConfig({
+  base: "./",
   plugins: [wgslVitePlugin({ minify: true })],
   server: {
     host: true,

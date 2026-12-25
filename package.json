@@ -1,0 +1,23 @@
+{
+  "name": "vgpu-prism-demo",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test:shader": "node --experimental-strip-types scripts/test-shader.ts"
+  },
+  "dependencies": {
+    "@vgpu/wgsl": "^0.7.1",
+    "vgpu": "^0.7.1"
+  },
+  "devDependencies": {
+    "@types/pngjs": "^6.0.5",
+    "@webgpu/types": "^0.1.74",
+    "pngjs": "^7.0.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}

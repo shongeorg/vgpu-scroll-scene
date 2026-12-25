@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>vgpu / scroll scene</title>
+    <meta name="description" content="Демо-сайт на vgpu: WebGPU-фон, який змінюється під час скролу." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <div class="grain" aria-hidden="true"></div>
+
+    <header class="site-top">
+      <a class="brand" href="https://vgpu.sh/" target="_blank" rel="noreferrer">
+        <span class="brand-mark" aria-hidden="true"><span></span></span>
+        <span class="brand-name">vgpu <span class="brand-muted">/ scroll scene</span></span>
+      </a>
+      <div class="top-right">
+        <div class="pill" id="status" aria-live="polite">
+          <span class="dot" id="status-dot"></span>
+          <span id="status-text">ініціалізація WebGPU…</span>
+        </div>
+      </div>
+    </header>
+
+    <nav class="section-nav" aria-label="Секції">
+      <button class="nav-dot is-active" data-index="0" aria-label="Секція 1" aria-current="true"><span></span></button>
+      <button class="nav-dot" data-index="1" aria-label="Секція 2"><span></span></button>
+      <button class="nav-dot" data-index="2" aria-label="Секція 3"><span></span></button>
+      <button class="nav-dot" data-index="3" aria-label="Секція 4"><span></span></button>
+    </nav>
+
+    <div class="scroll-root" id="scroll-root">
+      <section class="panel" data-section="0">
+        <div class="panel-inner">
+          <p class="eyebrow"><span class="eyebrow-num">01 / 04</span><span class="eyebrow-line"></span>WebGPU фон</p>
+          <h1 class="display">
+            <span class="line">Фон, який</span>
+            <span class="line accent">рахується.</span>
+          </h1>
+          <p class="lede">
+            Не відео і не картинка. Це живий фрагментний шейдер на <strong>vgpu</strong> —
+            він рендериться прямо в браузері й змінюється, коли ти скролиш.
+          </p>
+          <div class="hero-actions">
+            <a class="btn-primary" href="https://vgpu.sh/" target="_blank" rel="noreferrer">
+              <span>vgpu.sh</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 17L17 7M17 7H8M17 7V16" stroke="currentColor" stroke-width="1.5"/></svg>
+            </a>
+            <div class="scroll-hint">
+              <span class="scroll-hint-wheel" aria-hidden="true"><span></span></span>
+              <span>скроль далі</span>
+            </div>
+          </div>
+        </div>
+        <div class="panel-aside">
+          <div class="stat-card">
+            <div class="stat-label">режим</div>
+            <div class="stat-value" id="scene-name">obsidian</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" data-section="1">
+        <div class="panel-inner">
+          <p class="eyebrow"><span class="eyebrow-num">02 / 04</span><span class="eyebrow-line"></span>Матеріал</p>
+          <h2 class="heading">
+            <span class="line">Шейдер —</span>
+            <span class="line accent accent-cool">не декорація.</span>
+          </h2>
+          <p class="lede">
+            Форма, світло, колір і рух — це математика в одному <code>.wgsl</code>-файлі.
+            vgpu бере на себе WebGPU-бойлерплейт: surface, pipeline, кадр, uniform-и.
+          </p>
+          <div class="feature-list">
+            <div class="feature">
+              <div class="feature-icon">◈</div>
+              <div>
+                <div class="feature-title">Явні інпути</div>
+                <div class="feature-text">`time`, `scroll`, `mouse` передаються в шейдер по імені — нічого магічного.</div>
+              </div>
+            </div>
+            <div class="feature">
+              <div class="feature-icon">◎</div>
+              <div>
+                <div class="feature-title">Один API</div>
+                <div class="feature-text">Той самий код рендеру працює в браузері й у Node (headless).</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" data-section="2">
+        <div class="panel-inner">
+          <p class="eyebrow"><span class="eyebrow-num">03 / 04</span><span class="eyebrow-line"></span>Для агентів</p>
+          <h2 class="heading">
+            <span class="line">Можна</span>
+            <span class="line accent accent-warm">перевірити.</span>
+          </h2>
+          <p class="lede">
+            Шейдер може скомпілюватися і при цьому малювати нісенітницю. vgpu дає прочитати
+            пікселі назад у тест — тож візуальний баг стає звичайним assert.
+          </p>
+          <div class="code-card">
+            <div class="code-bar">
+              <span class="code-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="code-file">scripts/render.ts</span>
+            </div>
+            <pre class="code"><code><span class="c-dim">const</span> pixels = <span class="c-dim">await</span> <span class="c-fn">output</span>.color.<span class="c-fn">read</span>({ mipLevel: <span class="c-num">0</span> });
+<span class="c-dim">const</span> blue = pixels[<span class="c-num">2</span>];
+<span class="c-fn">assert</span>.ok(Math.<span class="c-fn">abs</span>(blue - <span class="c-num">128</span>) &lt;= <span class="c-num">1</span>);</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel panel-last" data-section="3">
+        <div class="panel-inner">
+          <p class="eyebrow"><span class="eyebrow-num">04 / 04</span><span class="eyebrow-line"></span>Спробуй</p>
+          <h2 class="heading">
+            <span class="line">Збери свій</span>
+            <span class="line accent accent-mint">ефект.</span>
+          </h2>
+          <p class="lede">
+            Це демо — один шейдер, один фреймлуп і скрол як вхід. Далі можна підставити
+            будь-яку сцену: шум, SDF, пост-ефект, дані.
+          </p>
+          <div class="hero-actions">
+            <a class="btn-primary" href="https://github.com/vercel-labs/vgpu" target="_blank" rel="noreferrer">
+              <span>GitHub / vgpu</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 17L17 7M17 7H8M17 7V16" stroke="currentColor" stroke-width="1.5"/></svg>
+            </a>
+            <a class="btn-ghost" href="https://vercel.com/blog/building-vgpu-a-webgpu-library-designed-by-and-for-agents" target="_blank" rel="noreferrer">
+              <span>Блог-пост</span>
+            </a>
+          </div>
+        </div>
+        <footer class="site-footer">
+          <span>made with <a href="https://vgpu.sh" target="_blank" rel="noreferrer">vgpu</a></span>
+          <span class="meta-sep" aria-hidden="true">·</span>
+          <span id="fps">— fps</span>
+          <span class="meta-sep" aria-hidden="true">·</span>
+          <span class="meta-dim" id="renderer">WebGPU</span>
+        </footer>
+      </section>
+    </div>
+
+    <div class="fallback" id="fallback" hidden>
+      <div class="fallback-card">
+        <p class="fallback-kicker">WebGPU недоступний</p>
+        <h2>Цій демці потрібен браузер з WebGPU.</h2>
+        <p id="fallback-reason">Спробуй Chrome/Edge 113+ або запусти з <code>--enable-unsafe-webgpu</code>.</p>
+        <a class="fallback-link" href="https://vgpu.sh/" target="_blank" rel="noreferrer">Що таке vgpu →</a>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
